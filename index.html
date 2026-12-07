@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>杭电招聘信息汇总</title>
+<style>
+/* VOICE 日常实用，学生每天扫一眼
+   IDEA 车站到发信息屏：时间靠左，事项居中，状态靠右
+   PICTURE 可点击的每月公告柱，加近期场次；表格本身是主体
+   COLOUR 冰蓝底、墨青字、一种亮粉标记新与收藏
+   TYPE 系统中文黑体（国内无需外部字体）
+   LAYOUT 顶部标题与月柱并排，其下筛选与表格；手机逐条堆叠 */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#fff,#0c3140);--ink:light-dark(#06222e,#e4f4f9);--sub:light-dark(#3c5c69,#a3c3cf);--line:light-dark(#c3dde6,#1d4656);--hot:light-dark(#c9115a,#ff7fae);--fill:light-dark(#06222e,#dff1f7);--on:light-dark(#fff,#06222e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding:0 max(3vw,16px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+a{color:inherit;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px 48px;padding-block:32px 24px;align-items:end}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0 0 12px;font-weight:700}
+.top p{margin:0;color:var(--sub)}
+.next{margin:16px 0 0;padding:0;list-style:none}.next li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;padding:8px 0;border-top:1px solid var(--line)}
+.next b{white-space:nowrap}.next span{color:var(--sub);grid-column:2;font-size:14px}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(36px,1fr));gap:8px;align-items:end}
+.bars button{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;justify-content:end;height:200px;text-align:center;font-size:14px}
+.bars i{display:block;background:var(--fill);margin:4px 0;min-height:4px}.bars button:hover i{opacity:.75}.bars [aria-pressed=true] i{background:var(--hot)}
+.cap{font-size:14px;color:var(--sub);margin:0 0 8px!important}
+@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr)}.bars button{height:130px}}
+</style>
+<header class="w top"><div><h1>杭电招聘信息汇总</h1><p id="sum">正在读取招聘信息…</p><ul class="next" id="next"></ul></div>
+<div><p class="cap">每月信息数量，点击柱子只看该月</p><div class="bars" id="bars"></div></div></header>
+<style>
+main{background:var(--card);padding-block:20px 40px}
+.f{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.f input,.f select{height:44px;border:1px solid var(--sub);background:var(--card);padding:0 12px;border-radius:4px}
+.f input{flex:1 1 240px}.f select{flex:0 1 auto}
+.chip{min-height:44px;padding:0 14px;border:1px solid var(--sub);background:none;border-radius:4px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--fill);color:var(--on);border-color:var(--fill)}
+.res{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:14px 0 4px;color:var(--sub);font-size:14px}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-size:14px;color:var(--sub);font-weight:500;border-bottom:2px solid var(--ink);padding:8px 10px}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child,th:first-child{padding-left:0}
+.d,.s,.k{white-space:nowrap;font-variant-numeric:tabular-nums}.k,.i,.s{font-size:14px}.i{white-space:nowrap}
+.t a{font-weight:600;text-decoration:none;overflow-wrap:anywhere}.t a:hover{text-decoration:underline}.t small{display:block;font-size:14px;color:var(--sub)}
+.new{color:var(--hot);font-size:13px;font-weight:700;margin-right:6px}.off{color:var(--sub)}.on{font-weight:600}
+.star{width:44px;height:44px;margin:-10px 0;border:0;background:none;cursor:pointer;font-size:22px;color:var(--sub)}.star[aria-pressed=true]{color:var(--hot)}
+.more{display:block;margin:20px auto 0;padding:0 28px}
+.empty{padding:40px 0;text-align:center;color:var(--sub)}
+footer{padding-block:24px 40px;font-size:14px;color:var(--sub)}footer p{margin:0 0 8px;max-width:75ch}
+@media(max-width:760px){thead{display:none}table,tbody{display:block}tr{display:grid;grid-template-columns:auto auto minmax(0,1fr) 44px;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}td{padding:0;border:0}.t{grid-column:1/4;grid-row:1}.x{grid-column:4;grid-row:1}.star{margin:-6px 0}.d,.k,.i,.s{font-size:14px;color:var(--sub)}.s{grid-column:1/-1}.s:empty{display:none}}
+</style>
+<main><div class="w"><div class="f"><input id="q" type="search" placeholder="搜索单位、岗位、城市" aria-label="搜索"><select id="kind" aria-label="信息类型"><option value="">全部类型</option></select><select id="ind" aria-label="行业"><option value="">全部行业</option></select>
+<button class="chip" id="cs" aria-pressed="false">计算机与AI相关</button><button class="chip" id="live" aria-pressed="false">隐藏已结束</button><button class="chip" id="fav" aria-pressed="false">我的收藏</button></div>
+<div class="res"><span id="count" aria-live="polite"></span><button class="chip" id="reset" hidden>清除筛选</button></div>
+<table><thead><tr><th>日期</th><th>标题</th><th>类型</th><th>行业</th><th>状态</th><th>收藏</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="empty" id="empty" hidden>没有符合条件的信息，试试清除筛选。</div><button class="chip more" id="more" hidden>再显示 50 条</button></div></main>
+<footer class="w"><p>供湖州师范大学人工智能学院同学参考。本页不是杭州电子科技大学官方网站，标题、时间和要求以原文为准。</p>
+<p>来源：<a href="https://job.hdu.edu.cn/campus">杭电就业网</a>的招聘公告、招聘会、宣讲会，以及<a href="https://renshi.hdu.edu.cn/13762/list.htm">杭电人事处</a>的招聘信息。2026年6月起收录；公告特别密集的几天（主要在9月）可能有少量遗漏，宣讲会从11月16日起收录。</p>
+<p>“有效至”是网站上公告的过期日期，实际报名可能更早截止。行业和“计算机与AI相关”按标题自动归类，可能有误。宣讲会和校内招聘会是否对外校学生开放，请先向主办方确认。凡要求先交钱、交培训费或扣押证件的招聘，请提高警惕。</p></footer>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const KEY='hdu-jobs-fav';let fav=new Set();try{fav=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+let all=[],n=50,month='';const on={cs:false,live:false,fav:false};
+const ev=r=>r.kind==='招聘会'||r.kind==='宣讲会';
+const ended=r=>!!r.until&&r.until<day;
+const stat=r=>ended(r)?'<span class="off">已结束</span>':ev(r)?(r.date>day?'<span class="on">未开始</span>':r.date===day?'<span class="on">今天</span>':'<span class="on">进行中</span>'):r.until?'<span class="on">有效至 '+esc(r.until)+'</span>':'<span class="off">见原文</span>';
+const safe=u=>/^https:\/\/(job|renshi)\.hdu\.edu\.cn\//.test(u)?u:'https://job.hdu.edu.cn/';
+const md=d=>+d.slice(5,7)+'月'+ +d.slice(8)+'日';
+const recent=r=>(Date.parse(day)-Date.parse(r.date))/864e5<=3&&!ended(r);
+function pick(skipMonth){const q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),k=$('kind').value,i=$('ind').value;
+ return all.filter(r=>(!k||r.kind===k)&&(!i||r.ind===i)&&(!on.cs||r.cs)&&(!on.live||!ended(r))&&(!on.fav||fav.has(r.id))&&(skipMonth||!month||r.date.startsWith(month))&&q.every(w=>(r.title+r.org+(r.loc||'')+r.ind).toLowerCase().includes(w)))}
+function draw(){const list=pick(false),base=pick(true),c={};for(const r of all)c[r.date.slice(0,7)]=0;for(const r of base)c[r.date.slice(0,7)]++;
+ const ms=Object.keys(c).sort().slice(-12),mx=Math.max(1,...ms.map(m=>c[m]));
+ $('bars').innerHTML=ms.map(m=>`<button data-m="${esc(m)}" aria-pressed="${m===month}" aria-label="${esc(m)}，${c[m]}条">${c[m]}<i style="height:${c[m]/mx*72}%"></i>${+m.slice(5)}月</button>`).join('');
+ $('rows').innerHTML=list.slice(0,n).map(r=>`<tr><td class="d">${esc(r.date)}</td><td class="t">${recent(r)?'<span class="new">新</span>':''}<a href="${esc(safe(r.url))}" target="_blank" rel="noopener">${esc(r.title)}</a>${r.loc?`<small>${esc(r.time)}，${esc(r.loc)}</small>`:r.org&&!r.title.includes(r.org)?`<small>${esc(r.org)}</small>`:''}</td><td class="k">${esc(r.kind)}</td><td class="i">${esc(r.ind)}</td><td class="s">${stat(r)}</td><td class="x"><button class="star" data-f="${esc(r.id)}" aria-pressed="${fav.has(r.id)}" aria-label="收藏">${fav.has(r.id)?'★':'☆'}</button></td></tr>`).join('');
+ $('count').textContent=`共 ${list.length} 条，已显示 ${Math.min(n,list.length)} 条`;$('empty').hidden=!!list.length;$('more').hidden=list.length<=n;
+ for(const k in on)$(k).setAttribute('aria-pressed',on[k]);$('reset').hidden=!(month||$('q').value||$('kind').value||$('ind').value||on.cs||on.live||on.fav)}
+const go=()=>{n=50;draw()};
+$('q').oninput=go;$('kind').onchange=go;$('ind').onchange=go;for(const k in on)$(k).onclick=()=>{on[k]=!on[k];go()};
+$('more').onclick=()=>{n+=50;draw()};
+$('bars').onclick=e=>{const b=e.target.closest('button');if(b){month=month===b.dataset.m?'':b.dataset.m;go()}};
+$('reset').onclick=()=>{month='';$('q').value=$('kind').value=$('ind').value='';for(const k in on)on[k]=false;go()};
+$('rows').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const i=b.dataset.f;fav.has(i)?fav.delete(i):fav.add(i);try{localStorage.setItem(KEY,JSON.stringify([...fav]))}catch(x){}draw()};
+fetch('jobs.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const num=r=>+r.id.slice(1);all=j.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:num(b)-num(a));
+ for(const f of['kind','ind'])for(const v of[...new Set(all.map(r=>r[f]))])$(f).add(new Option(v,v));
+ const up=all.filter(r=>ev(r)&&r.until>=day).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.time||'')<(b.time||'')?-1:1);const top3=[...up.filter(r=>r.date>=day),...up.filter(r=>r.date<day)].slice(0,3);
+ $('next').innerHTML=top3.map(r=>`<li><b>${r.date<day?'进行中':esc(md(r.date))}</b><a href="${esc(safe(r.url))}" target="_blank" rel="noopener">${esc(r.title)}</a><span>${esc(r.time)}，${esc(r.loc)}</span></li>`).join('');
+ $('sum').textContent=`已收录 ${all.length} 条，最近更新 ${md(all.map(r=>r.added).sort().pop())}。`;draw()}).catch(()=>{$('sum').textContent='招聘信息没有读取成功，请刷新页面重试。'});
+}</script></body></html>
